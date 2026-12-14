@@ -1,0 +1,2 @@
+# Replace with an AMI ID valid in the configured AWS region.
+ami_id = "ami-REPLACE-ME"
