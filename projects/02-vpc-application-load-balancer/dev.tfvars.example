@@ -1,0 +1,7 @@
+# Development example: publicly reachable HTTP demo.
+aws_region        = "ap-south-1"
+project_name      = "tf-web-demo"
+environment       = "dev"
+vpc_cidr          = "10.20.0.0/16"
+instance_type     = "t3.micro"
+allowed_http_cidr = "0.0.0.0/0"
