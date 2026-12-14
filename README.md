@@ -1,5 +1,7 @@
 # Terraform Infrastructure Projects
 
+[![Terraform CI](https://github.com/RepoforKumar/terraform-zero-to-hero/actions/workflows/terraform-ci.yml/badge.svg?branch=main)](https://github.com/RepoforKumar/terraform-zero-to-hero/actions/workflows/terraform-ci.yml)
+
 A hands-on portfolio of Infrastructure as Code (IaC) projects using **Terraform** and **AWS**. The repository is organized around deployable projects rather than a day-by-day course.
 
 ## Projects
@@ -12,13 +14,23 @@ A hands-on portfolio of Infrastructure as Code (IaC) projects using **Terraform*
 
 Each project has its own README with prerequisites, deployment steps, and cleanup instructions.
 
+## Automated Terraform checks
+
+GitHub Actions runs an independent validation job for each of the three projects when project files or the workflow change, and on pull requests. The workflow:
+
+1. Checks HCL formatting with `terraform fmt -check -recursive`.
+2. Initializes providers with `terraform init -backend=false` so CI does not require remote-state credentials.
+3. Runs `terraform validate` to check configuration structure and provider schemas.
+
+The workflow does **not** run `terraform plan` or `apply`, and does not need AWS credentials. A successful validation is not proof that an AWS deployment will succeed; deployment permissions, quotas, regional availability, costs, and runtime behavior must still be checked separately.
+
 ## Tools and technologies
 
 - Terraform (HCL)
 - AWS provider
 - Amazon EC2, VPC, Application Load Balancer, security groups
 - Terraform modules, variables, outputs, data sources, and workspaces
-- Git and GitHub
+- Git and GitHub Actions
 
 ## General prerequisites
 
@@ -55,6 +67,9 @@ projects/
   01-ec2-instance/
   02-vpc-application-load-balancer/
   03-reusable-ec2-module/
+.github/
+  workflows/
+    terraform-ci.yml
 ```
 
 ## Project status and scope
