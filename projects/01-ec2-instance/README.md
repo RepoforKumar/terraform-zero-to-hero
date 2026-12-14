@@ -26,6 +26,7 @@ flowchart TD
 | `aws_ami` data source | Finds the most recent matching Amazon Linux 2023 image published by Amazon |
 | `aws_instance` resource | Creates the EC2 virtual machine |
 | Input variables | Configure region, instance type, name, and environment |
+| Variable validation | Rejects unsupported instance types, environment names, region formats, and instance names |
 | Outputs | Display the instance ID and public IP after deployment |
 | Terraform state | Records the infrastructure Terraform manages |
 
@@ -52,12 +53,41 @@ flowchart TD
 7. **Destroy — `terraform destroy`**  
    Removes the resources managed by this project when they are no longer required.
 
+## Environment-specific configuration
+
+The project includes example variable files for development and production:
+
+- `dev.tfvars.example` — small development instance configuration.
+- `prod.tfvars.example` — larger example sizing and production environment tag. This is an illustrative configuration, not a production-ready architecture.
+
+Copy the example you want to use to a local variable file. For development, in PowerShell:
+
+```powershell
+Copy-Item dev.tfvars.example dev.tfvars
+```
+
+For production:
+
+```powershell
+Copy-Item prod.tfvars.example prod.tfvars
+```
+
+Review and edit the local `.tfvars` file, then pass it explicitly:
+
+```bash
+terraform plan -var-file="dev.tfvars"
+terraform apply -var-file="dev.tfvars"
+```
+
+Use `prod.tfvars` in place of `dev.tfvars` when selecting the production example. The `.gitignore` excludes local `.tfvars` files; commit only the sanitized `.tfvars.example` templates. Do not store passwords, access keys, or other secrets in variable files.
+
 ## Skills demonstrated
 
 - Terraform provider and version constraints
 - AWS authentication through the local AWS credential chain
 - Data sources and dynamic AMI discovery
-- Input variables and resource tagging
+- Input variables, validation rules, and resource tagging
+- Environment-specific configuration with variable files
 - Terraform state and lifecycle commands
 - Outputs for retrieving deployed resource attributes
 
@@ -77,21 +107,17 @@ Run these commands from this directory:
 terraform init
 terraform fmt -check
 terraform validate
-terraform plan
-terraform apply
+terraform plan -var-file="dev.tfvars"
+terraform apply -var-file="dev.tfvars"
 terraform output
 ```
 
-The default region is `ap-south-1`. Override it when needed:
+The default region is `ap-south-1`. Override it in your local variable file or with a command-line variable when needed.
+
+To remove the resources created with the selected variable file:
 
 ```bash
-terraform plan -var="aws_region=us-east-1"
-```
-
-To remove the instance after testing:
-
-```bash
-terraform destroy
+terraform destroy -var-file="dev.tfvars"
 ```
 
 ## Security, state, and cost considerations
@@ -108,5 +134,7 @@ terraform destroy
 01-ec2-instance/
 ├── main.tf
 ├── variables.tf
+├── dev.tfvars.example
+├── prod.tfvars.example
 └── README.md
 ```
