@@ -1,4 +1,16 @@
-variable "name" { type = string, description = "Instance name" }
-variable "ami_id" { type = string, description = "AMI ID" }
-variable "instance_type" { type = string, description = "EC2 instance type" }
-variable "environment" { type = string, description = "Environment label" }
+variable "name" {
+  description = "Instance name"
+  type        = string
+}
+variable "ami_id" {
+  description = "AMI ID"
+  type        = string
+}
+variable "instance_type" {
+  description = "EC2 instance type"
+  type        = string
+}
+variable "environment" {
+  description = "Environment label"
+  type        = string
+}
