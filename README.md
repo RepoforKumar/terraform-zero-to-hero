@@ -16,13 +16,16 @@ Each project has its own README with prerequisites, deployment steps, and cleanu
 
 ## Automated Terraform checks
 
-GitHub Actions runs an independent validation job for each of the three projects when project files or the workflow change, and on pull requests. The workflow:
+GitHub Actions runs an independent validation and security-scan job for each of the three projects when project files or the workflow change, and on pull requests. The workflow:
 
 1. Checks HCL formatting with `terraform fmt -check -recursive`.
 2. Initializes providers with `terraform init -backend=false` so CI does not require remote-state credentials.
 3. Runs `terraform validate` to check configuration structure and provider schemas.
+4. Scans Terraform configuration with **Checkov** for common infrastructure security and misconfiguration risks.
 
-The workflow does **not** run `terraform plan` or `apply`, and does not need AWS credentials. A successful validation is not proof that an AWS deployment will succeed; deployment permissions, quotas, regional availability, costs, and runtime behavior must still be checked separately.
+Checkov currently runs in **soft-fail mode**: findings are shown in the Actions logs but do not fail the workflow. This gives the projects an initial security baseline before deciding which findings should become mandatory gates.
+
+The workflow does **not** run `terraform plan` or `apply`, and does not need AWS credentials. A successful validation or scan is not proof that an AWS deployment will succeed; deployment permissions, quotas, regional availability, costs, and runtime behavior must still be checked separately.
 
 ## Tools and technologies
 
@@ -30,6 +33,7 @@ The workflow does **not** run `terraform plan` or `apply`, and does not need AWS
 - AWS provider
 - Amazon EC2, VPC, Application Load Balancer, security groups
 - Terraform modules, variables, outputs, data sources, and workspaces
+- Checkov infrastructure-as-code security scanning
 - Git and GitHub Actions
 
 ## General prerequisites
