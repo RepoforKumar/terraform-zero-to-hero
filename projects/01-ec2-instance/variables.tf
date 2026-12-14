@@ -1,4 +1,20 @@
-variable "aws_region" { type = string, description = "AWS region", default = "ap-south-1" }
-variable "instance_type" { type = string, description = "EC2 instance type", default = "t3.micro" }
-variable "name" { type = string, description = "Instance name", default = "terraform-demo-ec2" }
-variable "environment" { type = string, description = "Environment tag", default = "dev" }
+variable "aws_region" {
+  description = "AWS region"
+  type        = string
+  default     = "ap-south-1"
+}
+variable "instance_type" {
+  description = "EC2 instance type"
+  type        = string
+  default     = "t3.micro"
+}
+variable "name" {
+  description = "Instance name"
+  type        = string
+  default     = "terraform-demo-ec2"
+}
+variable "environment" {
+  description = "Environment tag"
+  type        = string
+  default     = "dev"
+}
