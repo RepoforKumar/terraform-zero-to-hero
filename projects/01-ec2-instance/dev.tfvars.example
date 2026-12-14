@@ -1,0 +1,5 @@
+# Example values for a development environment.
+aws_region   = "ap-south-1"
+instance_type = "t3.micro"
+name          = "dev-terraform-ec2"
+environment   = "dev"
