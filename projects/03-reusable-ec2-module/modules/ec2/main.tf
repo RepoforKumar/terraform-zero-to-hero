@@ -1,9 +1,10 @@
 resource "aws_instance" "this" {
-  ami = var.ami_id
+  ami           = var.ami_id
   instance_type = var.instance_type
-  tags = {
-    Name = var.name
+
+  tags = merge(var.tags, {
+    Name        = var.name
     Environment = var.environment
-    ManagedBy = "Terraform"
-  }
+    ManagedBy   = "Terraform"
+  })
 }
