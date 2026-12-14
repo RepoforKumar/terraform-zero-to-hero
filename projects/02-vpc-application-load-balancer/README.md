@@ -9,29 +9,23 @@ flowchart TD
     U["Internet user"] -->|"HTTP :80"| ALB["Application Load Balancer"]
     subgraph VPC["AWS VPC — 10.20.0.0/16"]
       IGW["Internet Gateway"] --- RT["Public route table<br/>0.0.0.0/0 → IGW"]
+      ALB --> TG["Target group<br/>HTTP health checks"]
       subgraph AZ1["Availability Zone 1"]
-        S1["Public subnet 1"]
-        EC1["EC2 web server 1<br/>Apache HTTPD"]
-        S1 --> EC1
+        S1["Public subnet 1"] --> EC1["EC2 web server 1<br/>Apache HTTPD"]
       end
       subgraph AZ2["Availability Zone 2"]
-        S2["Public subnet 2"]
-        EC2["EC2 web server 2<br/>Apache HTTPD"]
-        S2 --> EC2
+        S2["Public subnet 2"] --> EC2["EC2 web server 2<br/>Apache HTTPD"]
       end
-      ALB -->|"HTTP :80"| EC1
-      ALB -->|"HTTP :80"| EC2
-      EC1 --> TG["Target group<br/>HTTP health checks"]
-      EC2 --> TG
+      TG -->|"HTTP :80"| EC1
+      TG -->|"HTTP :80"| EC2
     end
-    U --> ALB
 ```
 
 **Traffic and security flow**
 
 1. The internet-facing ALB receives HTTP requests on port 80.
 2. The ALB security group controls which client CIDRs may connect.
-3. The ALB forwards requests to registered EC2 targets on port 80.
+3. The ALB forwards requests through its target group to registered EC2 targets on port 80.
 4. The web-instance security group permits HTTP only from the ALB security group.
 5. The target group's health checks monitor the web instances and route traffic to healthy targets.
 
@@ -51,6 +45,8 @@ The EC2 instances are placed in public subnets for this learning exercise, but t
 | Target group and health checks | Track target health and route requests |
 | HTTP listener | Forward port 80 traffic to the target group |
 
+Resources use common Project, Environment, and ManagedBy tags to make them easier to identify and manage.
+
 ## Skills demonstrated
 
 - AWS VPC design, subnetting, and routing
@@ -58,7 +54,7 @@ The EC2 instances are placed in public subnets for this learning exercise, but t
 - Security-group references and least-privilege traffic paths
 - EC2 provisioning with a user-data bootstrap script
 - Application Load Balancer, target groups, listeners, and health checks
-- Terraform variables, validation, resources, and outputs
+- Terraform variables, validation, locals, resource tagging, and outputs
 - Multi-environment configuration using variable files
 
 ## Prerequisites
@@ -92,7 +88,7 @@ terraform plan -var-file="dev.tfvars"
 terraform apply -var-file="dev.tfvars"
 ```
 
-To use the production example, copy `prod.tfvars.example` to `prod.tfvars` and replace `dev.tfvars` with `prod.tfvars` in the commands.
+To use the production example, copy `prod.tfvars.example` to `prod.tfvars` and replace `dev.tfvars` with `prod.tfvars` in the commands. The example uses the documentation-only IP range `203.0.113.10/32`; replace it with your actual trusted public IP/CIDR before deployment.
 
 Local `.tfvars` files are ignored by Git. Commit only the sanitized `.tfvars.example` templates. Never put secrets in variable files.
 
